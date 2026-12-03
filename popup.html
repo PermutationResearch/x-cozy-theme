@@ -1,0 +1,42 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <h1>X Cozy Theme <small id="ver"></small></h1>
+    <label class="switch" title="Turn theme on/off">
+      <input type="checkbox" id="enabled" aria-label="Theme on"><span></span>
+    </label>
+  </header>
+
+  <button class="btn primary wide" id="studio">Open Studio on X</button>
+  <p class="note" id="studioNote">Every setting lives in the Studio, with live preview. Shortcut: Alt+Shift+T</p>
+
+  <section id="chatSec" hidden>
+    <h2>Chat</h2>
+    <p class="note" id="chatNote"></p>
+    <button class="btn primary wide" id="chatAllow" hidden>Allow recoloring inside Chat</button>
+  </section>
+
+  <section>
+    <h2>Quick theme</h2>
+    <div id="presets" class="presets"></div>
+  </section>
+
+  <section>
+    <h2>Backdrops</h2>
+    <div id="tiles" class="tiles"></div>
+    <label class="btn wide">
+      Add image / GIF / video
+      <input type="file" id="file" accept="image/*,video/mp4,video/webm" multiple hidden>
+    </label>
+    <p id="fileNote" class="note"></p>
+  </section>
+
+  <script src="shared.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,453 @@
+/* X Cozy Theme. Everything is scoped to html.xc-on so the popup switch turns
+   it all off. Colors come from content.js as --xc-* variables. */
+
+/* ---- 1. Repaint X by overriding its design tokens ----------------------
+   !important beats X's :root[data-theme=...] blocks, so this works whether
+   X is set to Light or Dark. Logged in, X also re-declares the tokens on
+   inner sections ([data-theme], .dark-theme), and a local declaration beats
+   an inherited one, so the overrides are repeated on those elements too. */
+html.xc-on,
+html.xc-on [data-theme],
+html.xc-on .dark-theme,
+html.xc-on .light-theme {
+  color-scheme: var(--xc-scheme) !important;
+
+  /* shadcn-style tokens (bare HSL triplets) */
+  --background: var(--xc-panel-hsl) !important;
+  --foreground: var(--xc-text-hsl) !important;
+  --card: var(--xc-panel-hsl) !important;
+  --card-foreground: var(--xc-text-hsl) !important;
+  --popover: var(--xc-panel-hsl) !important;
+  --popover-foreground: var(--xc-text-hsl) !important;
+  --color-background: var(--xc-panel-hsl) !important;
+  --color-modal-background: var(--xc-panel-hsl) !important;
+  --color-text: var(--xc-text-hsl) !important;
+  --secondary: var(--xc-surface-hsl) !important;
+  --secondary-foreground: var(--xc-text-hsl) !important;
+  --muted: var(--xc-surface-hsl) !important;
+  --muted-foreground: var(--xc-muted-hsl) !important;
+  --border: var(--xc-line-hsl) !important;
+  --input: var(--xc-line-hsl) !important;
+  --color-nested-border: var(--xc-line-hsl) !important;
+  --color-brand: var(--xc-accent-hsl) !important;
+  --color-blue-500: var(--xc-accent-hsl) !important;
+  --chat-accent: var(--xc-accent-hsl) !important;
+  --ring: var(--xc-accent-hsl) !important;
+  --color-gray-1100: var(--xc-text-hsl) !important;
+
+  /* X tokens */
+  --x-bg-primary: var(--xc-solid) !important;
+  --x-bg-secondary: var(--xc-surface) !important;
+  --x-bg-tertiary: var(--xc-surface) !important;
+  --x-bg-quaternary: var(--xc-hover) !important;
+  --x-bg-modal: var(--xc-solid) !important;
+  --x-bg-sheets: var(--xc-solid) !important;
+  --x-bg-inputs: var(--xc-input) !important;
+  --x-fg-primary: var(--xc-text) !important;
+  --x-fg-secondary: var(--xc-muted) !important;
+  --x-fg-tertiary: var(--xc-faint) !important;
+  --x-fg-inverted: var(--xc-on-accent) !important;
+  --x-fg-brand: var(--xc-accent) !important;
+  --x-blue-500: var(--xc-accent) !important;
+  --x-border-normal: var(--xc-border) !important;
+  --x-border-hover: var(--xc-press) !important;
+  --x-border-active: var(--xc-muted) !important;
+  --x-btn-primary: var(--xc-accent) !important;
+  --x-btn-primary-hover: var(--xc-accent-hover) !important;
+  --x-btn-primary-pressed: var(--xc-accent-hover) !important;
+  --x-btn-brand: var(--xc-accent) !important;
+  --x-btn-brand-hover: var(--xc-accent-hover) !important;
+  --x-btn-brand-pressed: var(--xc-accent-hover) !important;
+  --x-btn-secondary: var(--xc-surface) !important;
+  --x-btn-secondary-hover: var(--xc-press) !important;
+  --x-btn-secondary-pressed: var(--xc-press) !important;
+  --x-btn-tertiary: var(--xc-hover) !important;
+  --x-btn-tertiary-hover: var(--xc-press) !important;
+  --x-btn-tertiary-pressed: var(--xc-press) !important;
+  --x-btn-ghost-hover: var(--xc-hover) !important;
+  --x-btn-ghost-pressed: var(--xc-press) !important;
+  --x-hover-subtle: var(--xc-hover) !important;
+  --x-ring: var(--xc-accent) !important;
+}
+html.xc-on {
+  background: #1a1626 !important;
+  scrollbar-color: var(--xc-muted) transparent;
+}
+html.xc-on body { background: transparent !important; }
+/* Frames (X Chat may be one) get the solid theme color: Chrome can paint an
+   opaque default color behind a see-through frame page. */
+html.xc-on.xc-frame,
+html.xc-on.xc-frame body { background: var(--xc-solid) !important; }
+
+/* ---- 2. Your background -------------------------------------------------- */
+#xc-bg { display: none; }
+html.xc-on #xc-bg {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+html.xc-on #xc-bg-media {
+  position: absolute;
+  inset: calc(var(--xc-bgblur) * -2);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: var(--xc-fit);
+  filter: blur(var(--xc-bgblur));
+}
+html.xc-on #xc-bg-media.xc-sky { background-image: var(--xc-sky); }
+html.xc-on #xc-bg-media video {
+  width: 100%;
+  height: 100%;
+  object-fit: var(--xc-fit);
+}
+html.xc-on #xc-bg-dim,
+html.xc-on #xc-fx {
+  position: absolute;
+  inset: 0;
+}
+html.xc-on #xc-bg-dim { background: rgba(0, 0, 0, var(--xc-dim)); }
+
+/* Backdrop motion */
+@keyframes xc-drift {
+  from { transform: scale(1.04) translate(-1%, -.6%); }
+  to { transform: scale(1.12) translate(1%, .8%); }
+}
+html.xc-on.xc-motion-drift #xc-bg-media { animation: xc-drift 60s ease-in-out infinite alternate; }
+html.xc-on.xc-motion-parallax #xc-bg-media {
+  transform: translate(var(--xc-px, 0), var(--xc-py, 0)) scale(1.06);
+  transition: transform .4s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.xc-on #xc-bg-media { animation: none !important; transform: none !important; }
+}
+
+/* Blend layer (see content.js). Clicks pass straight through it. */
+.xc-blend {
+  position: fixed;
+  z-index: 2147482000;
+  pointer-events: none;
+}
+.xc-blend[hidden] { display: none; }
+
+/* ---- 3. Glass panels ------------------------------------------------------
+   Center column, right-column cards and the left rail float over the image.
+   The frosted blur sits on ::before so the panel doesn't become a containing
+   block for position:fixed children. [data-xc] tags come from content.js. */
+html.xc-on:not(.xc-legacy) main,
+html.xc-on.xc-legacy :is([data-xc="col"], [data-testid="primaryColumn"]),
+html.xc-on [data-xc="right"] section,
+html.xc-on [data-xc="right"] aside,
+html.xc-on [data-xc="right"] form,
+html.xc-on:not(.xc-nav-classic) [data-xc="nav"],
+html.xc-on:not(.xc-nav-classic) [data-xc="logo"],
+html.xc-on:not(.xc-nav-classic) [data-xc="account"] {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--xc-panel) !important;
+  border-color: transparent !important;
+  box-shadow: var(--xc-shadow), inset 0 0 0 1px var(--xc-edge);
+}
+html.xc-on:not(.xc-legacy) main::before,
+html.xc-on.xc-legacy :is([data-xc="col"], [data-testid="primaryColumn"])::before,
+html.xc-on [data-xc="right"] section::before,
+html.xc-on [data-xc="right"] aside::before,
+html.xc-on [data-xc="right"] form::before,
+html.xc-on:not(.xc-nav-classic) [data-xc="nav"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  backdrop-filter: blur(var(--xc-blur)) saturate(1.15);
+  -webkit-backdrop-filter: blur(var(--xc-blur)) saturate(1.15);
+}
+
+/* overflow:clip rounds the corners without becoming a scroll container,
+   so X's sticky headers keep sticking. */
+html.xc-on.xc-legacy :is([data-xc="col"], [data-testid="primaryColumn"]) {
+  border-radius: var(--xc-radius);
+  overflow: clip;
+}
+html.xc-on:not(.xc-legacy) main {
+  border-radius: var(--xc-radius);
+  overflow: clip;
+  margin-block: var(--xc-gap);
+  min-height: calc(100dvh - 2 * var(--xc-gap)) !important;
+}
+html.xc-on [data-xc="right"] :is(section, aside) {
+  border-radius: min(var(--xc-radius), 22px) !important;
+}
+html.xc-on [data-xc="right"] form {
+  border-radius: 999px !important;
+}
+/* The sticky strip behind the right-column search shows the backdrop. */
+html.xc-on [data-xc="right"] [class*="sticky"]:not(section, form) {
+  background-color: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-color: transparent !important;
+}
+
+/* Sticky headers inside the center column: a little more opaque than the
+   panel so scrolled posts don't show through the tabs. */
+html.xc-on:not(.xc-legacy) main [class*="sticky"][class*="bg-background"] {
+  background-color: color-mix(in srgb, var(--xc-solid) 92%, transparent) !important;
+}
+
+/* Wide feed: the timeline keeps its left edge and grows to the right.
+   content.js measures the room and sets --xc-feed-w plus .xc-wide-fit only
+   when there's more than X's own 600px. X's wrappers keep their widths (so
+   the page doesn't re-center); the column simply extends past them, and
+   the right sidebar, when shown, moves along after it. */
+html.xc-on.xc-wide.xc-wide-fit.xc-legacy [data-testid="primaryColumn"],
+html.xc-on.xc-wide.xc-wide-fit:not(.xc-legacy) main {
+  width: var(--xc-feed-w) !important;
+  max-width: none !important;
+  flex-shrink: 0 !important;
+}
+/* Inside the column, X's newer app caps content at 600px with utility
+   classes; the older app's equivalents are lifted by legacy.js. */
+html.xc-on.xc-wide.xc-wide-fit:not(.xc-legacy) main :is([class*="max-w-[600px]"], [class*="max-w-[598px]"]) {
+  max-width: none !important;
+}
+html.xc-on.xc-wide.xc-wide-fit:not(.xc-legacy) main :is([class*=" w-[600px]"], [class^="w-[600px]"]) {
+  width: 100% !important;
+}
+html.xc-on.xc-wide.xc-wide-fit [data-xc="right"] {
+  flex-shrink: 0 !important;
+  margin-left: 30px !important;
+}
+
+/* Search suggestions: solid, or the page shows through them. X's older app
+   draws them in its base color, which the see-through remap would clear.
+   [data-xc-pop] comes from content.js (the search input's aria-controls,
+   or the box floating under the focused search field). */
+html.xc-on body :is([data-xc-pop], [id^="typeaheadDropdown"], [role="listbox"]) {
+  background-color: var(--xc-solid) !important;
+}
+
+/* Post / Reply buttons: accent pill with text picked to contrast with it,
+   instead of X's white pill. On hover, a crisp mirror rim: a thin border
+   painted with a bright-dark-bright gradient, like light on polished glass.
+   :not(#xc-none) only adds weight, to beat the per-element recolors from
+   paint.js and legacy.js. */
+html.xc-on body :is([data-testid="tweetButtonInline"], [data-testid="tweetButton"]):not(#xc-none) {
+  border: 1.5px solid transparent !important;
+  background:
+    linear-gradient(var(--xc-accent), var(--xc-accent)) padding-box,
+    linear-gradient(var(--xc-accent), var(--xc-accent)) border-box !important;
+  box-shadow: none !important;
+  transition: background .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+html.xc-on body :is([data-testid="tweetButtonInline"], [data-testid="tweetButton"]):not(#xc-none) * {
+  color: var(--xc-on-accent) !important;
+  background-color: transparent !important;
+}
+html.xc-on body :is([data-testid="tweetButtonInline"], [data-testid="tweetButton"]):not(#xc-none):hover {
+  border-width: 2px !important;
+  background:
+    linear-gradient(var(--xc-accent-hover), var(--xc-accent-hover)) padding-box,
+    linear-gradient(120deg,
+      #ffffff 0%,
+      #6b6680 22%,
+      #f4f2fa 40%,
+      #2b2738 58%,
+      #e9e6f2 76%,
+      #8a849c 90%,
+      #ffffff 100%) border-box !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .6),
+    0 0 0 1px rgba(0, 0, 0, .45),
+    0 6px 18px -8px var(--xc-accent) !important;
+}
+html.xc-on body :is([data-testid="tweetButtonInline"], [data-testid="tweetButton"]):not(#xc-none):active {
+  transform: scale(.98);
+}
+@media (prefers-reduced-motion: reduce) {
+  html.xc-on body :is([data-testid="tweetButtonInline"], [data-testid="tweetButton"]) { transition: none !important; }
+}
+
+/* Notification counts on nav icons: accent pill with readable text,
+   ringed in the panel color. [data-xc-badge] comes from content.js. */
+html.xc-on body [data-xc-badge] {
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 20px !important;
+  height: 20px !important;
+  padding: 0 5px !important;
+  border: 2px solid var(--xc-solid) !important;
+  border-radius: 999px !important;
+  background-color: var(--xc-accent) !important;
+  color: var(--xc-on-accent) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  font-variant-numeric: tabular-nums;
+}
+html.xc-on body [data-xc-badge] * {
+  min-width: 0 !important;
+  border-color: transparent !important;
+  background-color: transparent !important;
+  color: inherit !important;
+  font: inherit !important;
+  line-height: 1 !important;
+}
+
+/* ---- 4. Left rail ----------------------------------------------------------
+   pill    = icon-only floating pill, like the reference screenshot
+   labeled = floating pill that keeps the text labels
+   classic = X's own rail, recolored only */
+html.xc-on.xc-nav-pill { --layout-width-rail-labeled: var(--layout-width-rail-icon) !important; }
+html.xc-on.xc-nav-pill [data-xc-label] { display: none !important; }
+
+html.xc-on:not(.xc-nav-classic) [data-xc="rail"] { gap: var(--xc-gap); padding-block: var(--xc-gap); }
+html.xc-on:not(.xc-nav-classic) [data-xc="nav"] {
+  border-radius: min(var(--xc-radius), 34px);
+  padding: 8px 6px;
+}
+
+/* Icon pill: fixed sizes on purpose. X's logged-in rail sizes itself for
+   labels in several nested wrappers, so "shrink to fit" isn't reliable. */
+/* The new app's rail is a fixed-width column in a centered row, so it can
+   shrink. The older (logged-in) app's rail is flexible space that keeps the
+   page centered with the menu at its right edge: leave it alone there and
+   shrink only the wrappers inside it (next rule), or the page slides left. */
+html.xc-on.xc-nav-pill:not(.xc-legacy) [data-xc="rail"] {
+  width: var(--layout-width-rail-icon, 88px) !important;
+  min-width: 0 !important;
+  max-width: var(--layout-width-rail-icon, 88px) !important;
+  align-items: center !important;
+  overflow-x: visible !important;
+}
+/* Every wrapper between the rail and the logo/nav/compose/account. These are
+   given the rail's width in px, never a percentage: X's logged-in app pins
+   one of them with position:fixed, where 100% means the whole window, and an
+   invisible window-wide menu layer then swallows every click on X. */
+html.xc-on.xc-nav-pill [data-xc="rail"] :is(div, header, footer):has([data-xc="nav"], [data-xc="logo"], [data-xc="compose"], [data-xc="account"]):not([data-xc="nav"] *) {
+  width: var(--layout-width-rail-icon, 88px) !important;
+  min-width: 0 !important;
+  max-width: var(--layout-width-rail-icon, 88px) !important;
+  align-items: center !important;
+  padding-inline: 0 !important;
+}
+/* Rows holding the logo (new app) center it; columns keep starting at the top. */
+html.xc-on.xc-nav-pill [data-xc="rail"] :has(> [data-xc="logo"]) {
+  justify-content: center !important;
+}
+html.xc-on.xc-nav-pill [data-xc="nav"] {
+  box-sizing: border-box !important;
+  width: 66px !important;
+  min-width: 0 !important;
+  max-width: 66px !important;
+  align-items: center !important;
+  padding: 8px !important;
+}
+html.xc-on.xc-nav-pill [data-xc="nav"] :is(div, ul, li):not(svg *, [data-xc-badge], [data-xc-badge] *) {
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  align-items: center !important;
+}
+html.xc-on.xc-nav-pill [data-xc="nav"] :is(a[href], button) {
+  width: 50px !important;
+  min-width: 0 !important;
+  max-width: 50px !important;
+  height: 50px !important;
+  padding: 0 !important;
+  margin-inline: auto !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 0 !important;
+  border-radius: 50% !important;
+}
+html.xc-on.xc-nav-pill [data-xc="account"] {
+  width: 56px !important;
+  min-width: 0 !important;
+  max-width: 56px !important;
+  height: 56px !important;
+  padding: 0 !important;
+  justify-content: center !important;
+  gap: 0 !important;
+}
+html.xc-on.xc-nav-pill [data-xc="account"] * { min-width: 0 !important; }
+
+html.xc-on:not(.xc-nav-classic) [data-xc="logo"] {
+  display: grid !important;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50% !important;
+}
+html.xc-on:not(.xc-nav-classic) [data-xc="account"] {
+  border-radius: 999px !important;
+}
+
+/* Compose: the purple circle from the screenshot. */
+html.xc-on body [data-xc="compose"] {
+  background-color: var(--xc-accent) !important;
+  color: var(--xc-on-accent) !important;
+  box-shadow: var(--xc-shadow);
+}
+html.xc-on.xc-nav-pill [data-xc="compose"] {
+  position: relative;
+  width: 56px !important;
+  min-width: 0 !important;
+  height: 56px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+}
+html.xc-on.xc-nav-pill [data-xc="compose"] > * { visibility: hidden; }
+html.xc-on.xc-nav-pill [data-xc="compose"] { font-size: 0 !important; }
+html.xc-on.xc-nav-pill [data-xc="compose"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 24px;
+  height: 24px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z'/%3E%3Cpath d='M13.5 6.5l4 4'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z'/%3E%3Cpath d='M13.5 6.5l4 4'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* The bird. X's own logo svg is hidden, the bird is painted on top. */
+html.xc-on.xc-bird [data-xc="logo"] { position: relative; }
+html.xc-on.xc-bird [data-xc="logo"] svg { opacity: 0; }
+html.xc-on.xc-bird [data-xc="logo"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 30px;
+  height: 30px;
+  background: var(--xc-accent);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M23.643 4.937c-.835.37-1.732.62-2.675.733.962-.576 1.7-1.49 2.048-2.578-.9.534-1.897.922-2.958 1.13-.85-.904-2.06-1.47-3.4-1.47-2.572 0-4.658 2.086-4.658 4.66 0 .364.042.718.12 1.06-3.873-.195-7.304-2.05-9.602-4.868-.4.69-.63 1.49-.63 2.342 0 1.616.823 3.043 2.072 3.878-.764-.025-1.482-.234-2.11-.583v.06c0 2.257 1.605 4.14 3.737 4.568-.392.106-.803.162-1.227.162-.3 0-.593-.028-.877-.082.593 1.850 2.313 3.198 4.352 3.234-1.595 1.250-3.604 1.995-5.786 1.995-.376 0-.747-.022-1.112-.065 2.062 1.323 4.510 2.093 7.140 2.093 8.570 0 13.255-7.098 13.255-13.254 0-.2-.005-.402-.014-.602.910-.658 1.700-1.477 2.323-2.410z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M23.643 4.937c-.835.37-1.732.62-2.675.733.962-.576 1.7-1.49 2.048-2.578-.9.534-1.897.922-2.958 1.13-.85-.904-2.06-1.47-3.4-1.47-2.572 0-4.658 2.086-4.658 4.66 0 .364.042.718.12 1.06-3.873-.195-7.304-2.05-9.602-4.868-.4.69-.63 1.49-.63 2.342 0 1.616.823 3.043 2.072 3.878-.764-.025-1.482-.234-2.110-.583v.06c0 2.257 1.605 4.140 3.737 4.568-.392.106-.803.162-1.227.162-.3 0-.593-.028-.877-.082.593 1.850 2.313 3.198 4.352 3.234-1.595 1.250-3.604 1.995-5.786 1.995-.376 0-.747-.022-1.112-.065 2.062 1.323 4.510 2.093 7.140 2.093 8.570 0 13.255-7.098 13.255-13.254 0-.2-.005-.402-.014-.602.910-.658 1.700-1.477 2.323-2.410z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* ---- 5. Typeface ------------------------------------------------------------ */
+html.xc-on.xc-font body,
+html.xc-on.xc-font .font-chirp,
+html.xc-on.xc-font .\!font-chirp {
+  font-family: var(--xc-font), TwitterChirp, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+}
+
+/* ---- 6. Focus mode -----------------------------------------------------------
+   Matched by link targets, which change less often than X's markup. */
+html.xc-on.xc-hide-grok :is(a[href^="/i/grok"], a[href*="grok.com"], button[aria-label*="Grok" i]),
+html.xc-on.xc-hide-premium :is(a[href^="/i/premium"], a[href^="/i/verified"], a[href*="premium_sign_up"]),
+html.xc-on.xc-hide-premium [data-xc="right"] :is(section, aside):has(a[href*="/i/premium"], a[href*="premium_sign_up"], a[href*="/i/verified"]),
+html.xc-on.xc-hide-trends [data-xc="right"] section:has(a[href*="/explore"], a[href*="/trending"], [data-testid="trend"]),
+html.xc-on.xc-hide-wtf [data-xc="right"] :is(section, aside):has(a[href*="connect_people"], a[href*="/i/connect"], [data-testid="UserCell"]),
+html.xc-on.xc-hide-metrics a[href$="/analytics"],
+html.xc-on.xc-hide-right [data-xc="right"] {
+  display: none !important;
+}
+
+html.xc-on ::selection { background: color-mix(in srgb, var(--xc-accent) 35%, transparent); }

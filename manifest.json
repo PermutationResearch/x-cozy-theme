@@ -1,0 +1,56 @@
+{
+  "manifest_version": 3,
+  "name": "X Cozy Theme",
+  "version": "0.9.9",
+  "description": "Floating glass panels over your own backdrop on x.com, with a live in-page Studio.",
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "scripting"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "X Cozy Theme",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://x.com/*",
+        "https://*.x.com/*",
+        "https://twitter.com/*"
+      ],
+      "js": [
+        "shared.js",
+        "effects.js",
+        "palette.js",
+        "legacy.js",
+        "paint.js",
+        "content.js",
+        "studio.js"
+      ],
+      "css": [
+        "theme.css"
+      ],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_origin_as_fallback": true
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "studio.css",
+        "fonts/*.woff2"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ],
+  "optional_host_permissions": [
+    "https://*/*"
+  ]
+}
